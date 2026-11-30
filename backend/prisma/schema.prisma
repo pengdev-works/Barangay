@@ -1,0 +1,416 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BarangayStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum UserRole {
+  MUNICIPAL_ADMIN
+  BARANGAY_CAPTAIN
+  BARANGAY_STAFF
+  RESIDENT
+}
+
+enum AccountStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  SUSPENDED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum CivilStatus {
+  SINGLE
+  MARRIED
+  WIDOWED
+  SEPARATED
+}
+
+enum ResidencyStatus {
+  PERMANENT
+  TEMPORARY
+  TRANSFERRED
+  DECEASED
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum HouseholdStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum RequestStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  CORRECTION_REQUIRED
+  APPROVED
+  REJECTED
+  PREPARED
+  READY_FOR_RELEASE
+  RELEASED
+}
+
+enum ComplaintStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  DISMISSED
+}
+
+enum BlotterStatus {
+  OPEN
+  MEDIATION
+  SETTLED
+  ESCALATED
+  CLOSED
+}
+
+enum AnnouncementScope {
+  MUNICIPAL
+  BARANGAY
+}
+
+model Barangay {
+  id           String         @id @default(uuid())
+  code         String         @unique
+  name         String         @unique
+  address      String
+  contactEmail String?
+  contactPhone String?
+  status       BarangayStatus @default(ACTIVE)
+  settings     Json?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  users               User[]
+  residents           Resident[]
+  households          Household[]
+  documentTypes       DocumentType[]
+  certificateRequests CertificateRequest[]
+  complaints          Complaint[]
+  blotterRecords      BlotterRecord[]
+  announcements       Announcement[]
+  notifications       Notification[]
+  auditLogs           AuditLog[]
+
+  @@index([status])
+}
+
+model User {
+  id                  String        @id @default(uuid())
+  email               String        @unique
+  passwordHash        String
+  firstName           String
+  lastName            String
+  avatarUrl           String?
+  signatureUrl        String?
+  role                UserRole
+  barangayId          String?
+  accountStatus       AccountStatus @default(ACTIVE)
+  refreshTokenHash    String?
+  resetTokenHash      String?
+  resetTokenExpiresAt DateTime?
+  lastLoginAt         DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  barangay Barangay? @relation(fields: [barangayId], references: [id], onDelete: Restrict)
+  resident Resident? @relation("ResidentAccount")
+
+  verifiedResidents Resident[]             @relation("VerifiedBy")
+  reviewedRequests  CertificateRequest[]   @relation("ReviewedBy")
+  approvedRequests  CertificateRequest[]   @relation("ApprovedBy")
+  preparedRequests  CertificateRequest[]   @relation("PreparedBy")
+  releasedRequests  CertificateRequest[]   @relation("ReleasedBy")
+  statusChanges     RequestStatusHistory[] @relation("ChangedBy")
+  assignedComplaints Complaint[]           @relation("ComplaintAssignee")
+  recordedBlotters  BlotterRecord[]        @relation("BlotterRecorder")
+  assignedBlotters  BlotterRecord[]        @relation("BlotterAssignee")
+  announcements     Announcement[]
+  notifications     Notification[]
+  auditLogs         AuditLog[]
+
+  @@index([barangayId, role])
+  @@index([accountStatus])
+}
+
+model Resident {
+  id                 String             @id @default(uuid())
+  barangayId         String
+  userId             String?            @unique
+  residentCode       String             @unique
+  firstName          String
+  middleName         String?
+  lastName           String
+  suffix             String?
+  birthDate          DateTime
+  gender             Gender
+  civilStatus        CivilStatus        @default(SINGLE)
+  contactNumber      String?
+  email              String?
+  purokOrSitio       String
+  address            String
+  residencyStatus    ResidencyStatus    @default(PERMANENT)
+  isVoter            Boolean            @default(false)
+  isIndigent         Boolean            @default(false)
+  verificationStatus VerificationStatus @default(PENDING)
+  verificationNotes  String?
+  verifiedById       String?
+  verifiedAt         DateTime?
+  isArchived         Boolean            @default(false)
+  archivedAt         DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  barangay   Barangay @relation(fields: [barangayId], references: [id], onDelete: Restrict)
+  user       User?    @relation("ResidentAccount", fields: [userId], references: [id], onDelete: SetNull)
+  verifiedBy User?    @relation("VerifiedBy", fields: [verifiedById], references: [id], onDelete: SetNull)
+
+  headedHouseholds    Household[]          @relation("HouseholdHead")
+  householdMembership HouseholdMember?
+  certificateRequests CertificateRequest[]
+  complaints          Complaint[]
+
+  @@index([barangayId, lastName, firstName])
+  @@index([barangayId, verificationStatus])
+  @@index([barangayId, residencyStatus])
+  @@index([barangayId, isArchived])
+}
+
+model Household {
+  id              String          @id @default(uuid())
+  barangayId      String
+  householdNumber String
+  address         String
+  purokOrSitio    String
+  headResidentId  String?
+  status          HouseholdStatus @default(ACTIVE)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  barangay     Barangay          @relation(fields: [barangayId], references: [id], onDelete: Restrict)
+  headResident Resident?         @relation("HouseholdHead", fields: [headResidentId], references: [id], onDelete: SetNull)
+  members      HouseholdMember[]
+
+  @@unique([barangayId, householdNumber])
+  @@index([barangayId, purokOrSitio])
+  @@index([barangayId, status])
+}
+
+model HouseholdMember {
+  id                 String   @id @default(uuid())
+  householdId        String
+  residentId         String   @unique
+  relationshipToHead String
+  isHead             Boolean  @default(false)
+  joinedAt           DateTime @default(now())
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  resident  Resident  @relation(fields: [residentId], references: [id], onDelete: Cascade)
+
+  @@index([householdId])
+}
+
+model DocumentType {
+  id           String   @id @default(uuid())
+  barangayId   String
+  code         String
+  name         String
+  description  String?
+  fee            Decimal  @default(0.00) @db.Decimal(10, 2)
+  templateKey    String   @default("GENERIC_CERTIFICATE")
+  templatePdfUrl String?
+  requirements   String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  barangay Barangay             @relation(fields: [barangayId], references: [id], onDelete: Restrict)
+  requests CertificateRequest[]
+
+  @@unique([barangayId, code])
+  @@index([barangayId, isActive])
+}
+
+model CertificateRequest {
+  id              String        @id @default(uuid())
+  referenceNumber String        @unique
+  barangayId      String
+  residentId      String
+  documentTypeId  String
+  purpose         String
+  status          RequestStatus @default(SUBMITTED)
+  remarks         String?
+  reviewedById    String?
+  reviewedAt      DateTime?
+  approvedById    String?
+  approvedAt      DateTime?
+  preparedById    String?
+  preparedAt      DateTime?
+  releasedById    String?
+  releasedAt      DateTime?
+  orNumber        String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  barangay     Barangay     @relation(fields: [barangayId], references: [id], onDelete: Restrict)
+  resident     Resident     @relation(fields: [residentId], references: [id], onDelete: Restrict)
+  documentType DocumentType @relation(fields: [documentTypeId], references: [id], onDelete: Restrict)
+  reviewedBy   User?        @relation("ReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  approvedBy   User?        @relation("ApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  preparedBy   User?        @relation("PreparedBy", fields: [preparedById], references: [id], onDelete: SetNull)
+  releasedBy   User?        @relation("ReleasedBy", fields: [releasedById], references: [id], onDelete: SetNull)
+
+  statusHistory RequestStatusHistory[]
+
+  @@index([barangayId, status])
+  @@index([barangayId, residentId])
+  @@index([barangayId, createdAt])
+}
+
+model RequestStatusHistory {
+  id          String         @id @default(uuid())
+  requestId   String
+  fromStatus  RequestStatus?
+  toStatus    RequestStatus
+  changedById String
+  remarks     String?
+  createdAt   DateTime       @default(now())
+
+  request   CertificateRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  changedBy User               @relation("ChangedBy", fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([requestId, createdAt])
+}
+
+model Complaint {
+  id               String          @id @default(uuid())
+  referenceNumber  String          @unique
+  barangayId       String
+  complainantId    String
+  subject          String
+  description      String
+  category         String
+  incidentDate     DateTime
+  incidentLocation String
+  status           ComplaintStatus @default(SUBMITTED)
+  assignedToId     String?
+  resolutionNotes  String?
+  resolvedAt       DateTime?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  barangay      Barangay       @relation(fields: [barangayId], references: [id], onDelete: Restrict)
+  complainant   Resident       @relation(fields: [complainantId], references: [id], onDelete: Restrict)
+  assignedTo    User?          @relation("ComplaintAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  blotterRecord BlotterRecord?
+
+  @@index([barangayId, status])
+  @@index([barangayId, complainantId])
+}
+
+model BlotterRecord {
+  id               String        @id @default(uuid())
+  caseNumber       String        @unique
+  barangayId       String
+  complaintId      String?       @unique
+  incidentDate     DateTime
+  incidentLocation String
+  complainantName  String
+  respondentName   String
+  narrative        String
+  actionTaken      String?
+  status           BlotterStatus @default(OPEN)
+  recordedById     String
+  assignedToId     String?
+  actionHistory    Json          @default("[]")
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  barangay   Barangay   @relation(fields: [barangayId], references: [id], onDelete: Restrict)
+  complaint  Complaint? @relation(fields: [complaintId], references: [id], onDelete: SetNull)
+  recordedBy User       @relation("BlotterRecorder", fields: [recordedById], references: [id], onDelete: Restrict)
+  assignedTo User?      @relation("BlotterAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  @@index([barangayId, status])
+  @@index([barangayId, incidentDate])
+}
+
+model Announcement {
+  id          String            @id @default(uuid())
+  barangayId  String?
+  scope       AnnouncementScope @default(BARANGAY)
+  title       String
+  content     String
+  category    String            @default("GENERAL")
+  isPublished Boolean           @default(true)
+  publishedAt DateTime?         @default(now())
+  authorId    String
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  barangay Barangay? @relation(fields: [barangayId], references: [id], onDelete: Restrict)
+  author   User      @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([scope, isPublished, publishedAt])
+  @@index([barangayId, isPublished, publishedAt])
+}
+
+model Notification {
+  id                String    @id @default(uuid())
+  userId            String
+  barangayId        String?
+  title             String
+  message           String
+  type              String    @default("INFO")
+  relatedEntityType String?
+  relatedEntityId   String?
+  isRead            Boolean   @default(false)
+  readAt            DateTime?
+  createdAt         DateTime  @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  barangay Barangay? @relation(fields: [barangayId], references: [id], onDelete: SetNull)
+
+  @@index([userId, isRead, createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  barangayId String?
+  action     String
+  entityType String
+  entityId   String?
+  summary    String
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  user     User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  barangay Barangay? @relation(fields: [barangayId], references: [id], onDelete: SetNull)
+
+  @@index([barangayId, createdAt])
+  @@index([userId, createdAt])
+  @@index([entityType, createdAt])
+}
