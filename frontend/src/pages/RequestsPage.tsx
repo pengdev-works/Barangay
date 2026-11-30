@@ -593,8 +593,8 @@ export function RequestsPage() {
       {/* Timeline & Details Modal */}
       {detailData && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-xl max-w-2xl w-full p-6 space-y-5 shadow-2xl border-t-4 border-amber-400 animate-scale-in">
-            <div className="flex items-start justify-between border-b border-slate-200 pb-3">
+          <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-5 shadow-2xl border-t-4 border-amber-400 animate-scale-in">
+            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-3">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">
                   {detailData.documentType.name}
@@ -609,7 +609,7 @@ export function RequestsPage() {
 
             {/* 5-Step Progress Tracker */}
             {detailData.status !== 'REJECTED' && detailData.status !== 'CORRECTION_REQUIRED' && (
-              <div className="grid grid-cols-5 gap-2 pt-1">
+              <div className="grid grid-cols-5 gap-1.5 sm:gap-2 pt-1">
                 {WORKFLOW_STEPS.map((step, i) => {
                   const activeIdx = getStepIndex(detailData.status);
                   const reached = activeIdx >= i;
@@ -621,7 +621,7 @@ export function RequestsPage() {
                         }`}
                       />
                       <div
-                        className={`text-[11px] font-medium ${
+                        className={`text-[10px] sm:text-[11px] leading-tight font-medium ${
                           reached ? 'text-slate-900' : 'text-slate-400'
                         }`}
                       >
@@ -633,7 +633,7 @@ export function RequestsPage() {
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-3 text-sm bg-slate-50 rounded-lg p-3 border border-slate-200">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-slate-50 rounded-lg p-3 border border-slate-200">
               <div>
                 <div className="text-xs text-slate-500">Resident</div>
                 <div className="font-medium text-slate-900">
@@ -645,7 +645,7 @@ export function RequestsPage() {
                 <div className="font-medium text-slate-900">{detailData.purpose}</div>
               </div>
               {detailData.remarks && (
-                <div className="col-span-2">
+                <div className="sm:col-span-2">
                   <div className="text-xs text-slate-500">Latest Remarks</div>
                   <div className="text-slate-800">{detailData.remarks}</div>
                 </div>

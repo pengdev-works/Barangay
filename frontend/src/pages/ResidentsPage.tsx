@@ -308,9 +308,9 @@ export function ResidentsPage() {
 
       {showCreate && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl border-t-4 border-amber-400 animate-scale-in">
+          <div className="bg-white rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl border-t-4 border-amber-400 animate-scale-in">
             <h3 className="text-lg font-bold text-slate-900">Add Resident Record</h3>
-            <form onSubmit={handleCreate} className="grid grid-cols-2 gap-3">
+            <form onSubmit={handleCreate} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">First Name *</label>
                 <input
@@ -368,7 +368,7 @@ export function ResidentsPage() {
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
               </div>
-              <div className="col-span-2">
+              <div className="sm:col-span-2">
                 <label className="block text-xs font-medium text-slate-700 mb-1">Address *</label>
                 <input
                   required
@@ -399,7 +399,7 @@ export function ResidentsPage() {
                   Indigent
                 </label>
               </div>
-              <div className="col-span-2 flex justify-end gap-2 pt-2">
+              <div className="sm:col-span-2 flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowCreate(false)}
@@ -421,11 +421,11 @@ export function ResidentsPage() {
 
       {editTarget && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl border-t-4 border-amber-400 animate-scale-in">
+          <div className="bg-white rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl border-t-4 border-amber-400 animate-scale-in">
             <h3 className="text-lg font-bold text-slate-900">
               Edit Resident ({editTarget.residentCode})
             </h3>
-            <form onSubmit={handleEdit} className="grid grid-cols-2 gap-3">
+            <form onSubmit={handleEdit} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">First Name *</label>
                 <input
@@ -473,7 +473,7 @@ export function ResidentsPage() {
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
               </div>
-              <div className="col-span-2">
+              <div className="sm:col-span-2">
                 <label className="block text-xs font-medium text-slate-700 mb-1">Address *</label>
                 <input
                   required
@@ -504,7 +504,7 @@ export function ResidentsPage() {
                   Indigent
                 </label>
               </div>
-              <div className="col-span-2 flex justify-end gap-2 pt-2">
+              <div className="sm:col-span-2 flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setEditTarget(null)}

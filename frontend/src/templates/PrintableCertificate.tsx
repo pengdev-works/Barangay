@@ -186,33 +186,33 @@ export function PrintableCertificate({ request }: CertificateTemplateProps) {
         </div>
       )}
 
-      <div className="relative bg-white border-2 border-slate-800 p-10 max-w-3xl mx-auto text-slate-900 font-serif overflow-hidden">
+      <div className="relative bg-white border-2 border-slate-800 p-4 sm:p-10 max-w-3xl mx-auto text-slate-900 font-serif overflow-hidden">
         {/* Subtle Official Seal Watermark */}
         <img
           src="/lapaz-logo.jpg"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 rounded-full object-cover opacity-[0.07]"
+          className="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-52 h-52 sm:w-72 sm:h-72 rounded-full object-cover opacity-[0.07]"
         />
 
         <div className="relative z-10">
-          <div className="text-center border-b-2 border-slate-800 pb-4 mb-6 flex items-center justify-center gap-4">
+          <div className="text-center border-b-2 border-slate-800 pb-4 mb-6 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
             <img
               src="/lapaz-logo.jpg"
               alt="Municipality of La Paz Seal"
-              className="w-16 h-16 rounded-full object-cover border border-slate-300"
+              className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover border border-slate-300"
             />
             <div>
               <p className="text-xs uppercase tracking-widest">Republic of the Philippines</p>
               <p className="text-xs uppercase tracking-widest">
                 Province of Abra • Municipality of La Paz
               </p>
-              <h2 className="text-lg font-bold uppercase mt-1">{request.barangay.name}</h2>
+              <h2 className="text-base sm:text-lg font-bold uppercase mt-1">{request.barangay.name}</h2>
               <p className="text-xs text-slate-600">{request.barangay.address}</p>
             </div>
           </div>
 
-          <h3 className="text-center text-2xl font-bold uppercase tracking-wider underline mb-8">
+          <h3 className="text-center text-xl sm:text-2xl font-bold uppercase tracking-wider underline mb-6 sm:mb-8">
             {request.documentType.name}
           </h3>
 
@@ -248,7 +248,7 @@ export function PrintableCertificate({ request }: CertificateTemplateProps) {
             {request.barangay.name}, La Paz, Abra.
           </p>
 
-          <div className="flex justify-between items-end mt-12 pt-6">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-6 mt-10 sm:mt-12 pt-6">
             <div className="text-xs text-slate-600 space-y-1">
               <div className="inline-flex items-center gap-1.5 border border-slate-400 rounded px-2.5 py-1 bg-slate-50/80 mb-2">
                 <img
@@ -264,7 +264,7 @@ export function PrintableCertificate({ request }: CertificateTemplateProps) {
               {request.orNumber && <div>O.R. No.: {request.orNumber}</div>}
             </div>
 
-            <div className="text-center min-w-[230px]">
+            <div className="text-center sm:min-w-[230px]">
               {request.approvedBy?.signatureUrl && (
                 <div className="flex justify-center -mb-2">
                   <img

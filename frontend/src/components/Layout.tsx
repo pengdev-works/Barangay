@@ -136,7 +136,7 @@ export function Layout() {
   };
 
   return (
-    <div className="min-h-screen flex bg-slate-50">
+    <div className="min-h-screen flex bg-slate-50 overflow-x-hidden">
       {/* Mobile backdrop */}
       {sidebarOpen && (
         <div
@@ -230,26 +230,29 @@ export function Layout() {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="no-print sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-slate-200 px-4 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <header className="no-print sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-slate-200 px-3 sm:px-4 lg:px-8 min-h-16 py-2 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+              className="lg:hidden p-2 -ml-1 rounded-lg text-slate-600 hover:bg-slate-100 shrink-0"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div>
-              <h1 className="text-sm font-semibold text-slate-900">
-                Municipality of La Paz, Abra — Barangay Management &amp; Information System
+            <div className="min-w-0">
+              <h1 className="text-sm font-semibold text-slate-900 truncate">
+                <span className="sm:hidden">La Paz BMIS — Abra</span>
+                <span className="hidden sm:inline">
+                  Municipality of La Paz, Abra — Barangay Management &amp; Information System
+                </span>
               </h1>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 truncate">
                 {user.barangay ? `Barangay: ${user.barangay.name}` : 'Municipal Administration Portal'}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 shrink-0">
             <Link
               to="/notifications"
               className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#0f294a] relative transition-colors"
@@ -265,7 +268,7 @@ export function Layout() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto animate-fade-in">
+        <main className="flex-1 p-3 sm:p-4 lg:p-8 max-w-7xl w-full mx-auto animate-fade-in min-w-0">
           <Outlet />
         </main>
       </div>
